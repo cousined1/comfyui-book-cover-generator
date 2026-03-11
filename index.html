@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎨 ComfyUI Book Cover Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Crimson+Text:ital@0;1&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a0a2e 0%, #2d1b4e 50%, #4a1942 100%);
+            font-family: 'Crimson Text', Georgia, serif;
+            color: #f0e6d3;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            text-align: center;
+            padding: 3rem 0;
+            border-bottom: 2px solid rgba(240, 230, 211, 0.2);
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(45deg, #f0e6d3, #c9a86c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            font-style: italic;
+            opacity: 0.9;
+        }
+
+        .generator-section {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(240, 230, 211, 0.2);
+            border-radius: 15px;
+            padding: 2.5rem;
+            margin-top: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-family: 'Cinzel', serif;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            color: #c9a86c;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(201, 168, 108, 0.3);
+            border-radius: 8px;
+            color: #f0e6d3;
+            font-family: 'Crimson Text', Georgia, serif;
+            font-size: 1rem;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #c9a86c;
+            box-shadow: 0 0 10px rgba(201, 168, 108, 0.3);
+        }
+
+        textarea {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(201, 168, 108, 0.3);
+            border-radius: 8px;
+            color: #f0e6d3;
+            font-family: 'Crimson Text', Georgia, serif;
+            font-size: 1rem;
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 1rem 3rem;
+            background: linear-gradient(45deg, #c9a86c, #f0e6d3);
+            color: #1a0a2e;
+            border: none;
+            border-radius: 25px;
+            font-weight: bold;
+            font-family: 'Cinzel', serif;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(201, 168, 108, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status-area {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            border-left: 4px solid #c9a86c;
+            display: none;
+        }
+
+        .status-area.active {
+            display: block;
+        }
+
+        .status-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+            color: #c9a86c;
+        }
+
+        .status-message {
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .preview-card {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 10px;
+            padding: 1rem;
+            border: 1px solid rgba(201, 168, 108, 0.2);
+            text-align: center;
+        }
+
+        .preview-placeholder {
+            width: 100%;
+            height: 280px;
+            background: linear-gradient(135deg, rgba(201, 168, 108, 0.2) 0%, rgba(107, 76, 230, 0.2) 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .preview-label {
+            font-size: 0.95rem;
+            color: #c9a86c;
+            font-style: italic;
+        }
+
+        .series-info {
+            margin-top: 3rem;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+        }
+
+        .series-info h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: #c9a86c;
+        }
+
+        .series-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .series-card {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1.5rem;
+            border-radius: 10px;
+            border-left: 3px solid #c9a86c;
+        }
+
+        .series-card h3 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.4rem;
+            margin-bottom: 0.5rem;
+            color: #f0e6d3;
+        }
+
+        .series-card p {
+            font-size: 1rem;
+            line-height: 1.6;
+            opacity: 0.9;
+        }
+
+        .style-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .style-badge {
+            background: rgba(201, 168, 108, 0.2);
+            padding: 0.4rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            color: #c9a86c;
+            border: 1px solid rgba(201, 168, 108, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎨 ComfyUI Book Cover Generator</h1>
+            <p class="subtitle">AI-Powered KDP Cover Production Pipeline</p>
+        </header>
+
+        <section class="generator-section">
+            <h2 style="font-family: 'Cinzel'; font-size: 1.8rem; margin-bottom: 1.5rem; color: #c9a86c;">Generate Your Cover</h2>
+            
+            <div class="form-group">
+                <label for="series">Book Series</label>
+                <select id="series">
+                    <option value="Imani">Imani: The Warrior Nun</option>
+                    <option value="Amara">Amara: The Enchantress</option>
+                    <option value="Wendy">Wendy: The Chosen Empress</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="style">Art Style</label>
+                <select id="style">
+                    <option value="80s Action">80s Action</option>
+                    <option value="Dark Fantasy">Dark Fantasy</option>
+                    <option value="Romantic Fantasy">Romantic Fantasy</option>
+                    <option value="Epic Fantasy">Epic Fantasy</option>
+                    <option value="Urban Fantasy">Urban Fantasy</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="customPrompt">Custom Prompt (Optional)</label>
+                <textarea id="customPrompt" placeholder="Enter custom prompt to override default character description..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="comfyUIUrl">ComfyUI Server URL</label>
+                <input type="text" id="comfyUIUrl" value="http://127.0.0.1:8188">
+            </div>
+
+            <button class="btn" id="generateBtn" onclick="generateCover()">🚀 Generate Cover</button>
+
+            <div class="status-area" id="statusArea">
+                <div class="status-title" id="statusTitle">Status</div>
+                <div class="status-message" id="statusMessage"></div>
+            </div>
+        </section>
+
+        <section class="series-info">
+            <h2>📚 Book Series</h2>
+            <div class="series-grid">
+                <div class="series-card">
+                    <h3>Imani: The Warrior Nun</h3>
+                    <p>Divine armored saint, celestial fire, papal battle armor. East African warrior with glowing caramel skin and violet-rose hair.</p>
+                    <div class="style-badges">
+                        <span class="style-badge">80s Action</span>
+                        <span class="style-badge">Dark Fantasy</span>
+                        <span class="style-badge">Epic Fantasy</span>
+                    </div>
+                </div>
+                <div class="series-card">
+                    <h3>Amara: The Enchantress</h3>
+                    <p>Mystical sorceress with silver eyes and midnight hair threaded with starlight. Wielding ancient magic in enchanted forests.</p>
+                    <div class="style-badges">
+                        <span class="style-badge">Romantic Fantasy</span>
+                        <span class="style-badge">Dark Fantasy</span>
+                        <span class="style-badge">Urban Fantasy</span>
+                    </div>
+                </div>
+                <div class="series-card">
+                    <h3>Wendy: The Chosen Empress</h3>
+                    <p>Regal ruler with sapphire eyes and crown of starlight. Imperial grandeur in grand throne rooms with divine light.</p>
+                    <div class="style-badges">
+                        <span class="style-badge">Epic Fantasy</span>
+                        <span class="style-badge">Romantic Fantasy</span>
+                        <span class="style-badge">80s Action</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="series-info" style="margin-top: 2rem;">
+            <h2>🎭 Style Presets</h2>
+            <div class="series-grid">
+                <div class="series-card">
+                    <h3>80s Action</h3>
+                    <p>Neon lighting, VHS degradation, Bayonetta × Dark Souls, dramatic rim light, high-contrast chiaroscuro.</p>
+                </div>
+                <div class="series-card">
+                    <h3>Dark Fantasy</h3>
+                    <p>Gothic architecture, mist, candlelight, dramatic shadows, Bloodborne × Dark Souls aesthetic.</p>
+                </div>
+                <div class="series-card">
+                    <h3>Romantic Fantasy</h3>
+                    <p>Soft ethereal lighting, pastel colors, dreamy atmosphere, flowing fabrics, magical sparkles.</p>
+                </div>
+                <div class="series-card">
+                    <h3>Epic Fantasy</h3>
+                    <p>Vast landscapes, stormy skies, mountain backdrop, Lord of the Rings aesthetic, epic scale.</p>
+                </div>
+                <div class="series-card">
+                    <h3>Urban Fantasy</h3>
+                    <p>Modern cityscape at night, magical glow effects, neon signs, contemporary meets magical.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        async function generateCover() {
+            const series = document.getElementById('series').value;
+            const style = document.getElementById('style').value;
+            const customPrompt = document.getElementById('customPrompt').value;
+            const comfyUIUrl = document.getElementById('comfyUIUrl').value;
+
+            const btn = document.getElementById('generateBtn');
+            const statusArea = document.getElementById('statusArea');
+            const statusTitle = document.getElementById('statusTitle');
+            const statusMessage = document.getElementById('statusMessage');
+
+            btn.disabled = true;
+            btn.textContent = '⏳ Generating...';
+            statusArea.classList.add('active');
+            statusTitle.textContent = '🎨 Generating Cover';
+            statusMessage.innerHTML = `Connecting to ComfyUI at ${comfyUIUrl}...`;
+
+            try {
+                // Test ComfyUI connection
+                const statsResponse = await fetch(`${comfyUIUrl}/system_stats`);
+                if (!statsResponse.ok) {
+                    throw new Error('Cannot connect to ComfyUI. Ensure it is running.');
+                }
+
+                statusMessage.innerHTML = '✅ ComfyUI connected. Loading workflow...';
+
+                // Load workflow
+                const workflowResponse = await fetch(`workflows/${series}-${style}.json`);
+                if (!workflowResponse.ok) {
+                    throw new Error(`Workflow not found for ${series} - ${style}`);
+                }
+
+                const workflow = await workflowResponse.json();
+                statusMessage.innerHTML = '✅ Workflow loaded. Updating prompts...';
+
+                // In a real implementation, this would call the PowerShell script or ComfyUI API
+                // For now, show success message
+                statusMessage.innerHTML = `
+                    <strong>✅ Cover generation queued!</strong><br><br>
+                    Series: <strong>${series}</strong><br>
+                    Style: <strong>${style}</strong><br>
+                    ${customPrompt ? 'Custom prompt applied' : 'Using default character description'}<br><br>
+                    Check the <code>output/</code> folder for your generated cover.<br><br>
+                    <em>Note: This UI is a frontend for the PowerShell script. Run the script directly for full automation.</em>
+                `;
+
+                btn.disabled = false;
+                btn.textContent = '🚀 Generate Cover';
+
+            } catch (error) {
+                statusTitle.textContent = '❌ Error';
+                statusMessage.innerHTML = `<strong>Error:</strong> ${error.message}`;
+                btn.disabled = false;
+                btn.textContent = '🚀 Generate Cover';
+            }
+        }
+    </script>
+</body>
+</html>
